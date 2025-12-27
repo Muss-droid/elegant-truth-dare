@@ -47,11 +47,13 @@ export default function SpinWheel({ onSelect, isSpinning }: SpinWheelProps) {
       <div className="relative">
         {/* Outer Glow Ring */}
         <div 
-          className={`absolute inset-0 rounded-full blur-xl transition-opacity duration-300 ${
-            isSpinning ? 'opacity-100' : 'opacity-0'
+          className={`absolute inset-0 rounded-full blur-2xl transition-opacity duration-300 ${
+            isSpinning ? 'opacity-100' : 'opacity-60'
           }`}
           style={{
-            background: `radial-gradient(circle, rgba(168, 85, 247, ${glowIntensity}), rgba(236, 72, 153, ${glowIntensity}))`,
+            background: `conic-gradient(from 0deg, 
+              rgba(59, 130, 246, ${0.6 + glowIntensity * 0.4}) 0deg 180deg, 
+              rgba(239, 68, 68, ${0.6 + glowIntensity * 0.4}) 180deg 360deg)`,
             width: '320px',
             height: '320px',
             left: '-32px',
@@ -61,39 +63,54 @@ export default function SpinWheel({ onSelect, isSpinning }: SpinWheelProps) {
 
         {/* Main Wheel */}
         <div
-          className={`w-64 h-64 rounded-full relative overflow-hidden shadow-2xl border-4 border-white/20 transition-transform ease-out ${
+          className={`w-64 h-64 rounded-full relative overflow-hidden shadow-2xl border-4 border-white/30 transition-transform ease-out ${
             isSpinning ? 'duration-[3000ms]' : 'duration-500'
           }`}
           style={{ 
             transform: `rotate(${rotation}deg)`,
-            background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)'
           }}
         >
-          {/* Truth Section (Left Half) */}
+          {/* Truth Section (Left Half) - Blue Gradient */}
           <div 
             className="absolute inset-0"
             style={{
-              background: 'linear-gradient(135deg, #3b82f6 0%, #1e40af 100%)',
-              clipPath: 'polygon(50% 50%, 0% 0%, 0% 100%)'
+              background: 'linear-gradient(135deg, #60a5fa 0%, #3b82f6 30%, #2563eb 60%, #1d4ed8 100%)',
+              clipPath: 'polygon(50% 50%, 0% 0%, 0% 100%)',
+              boxShadow: 'inset -4px 0 12px rgba(37, 99, 235, 0.6)'
             }}
           >
+            {/* Truth Pattern Overlay */}
+            <div className="absolute inset-0 opacity-20" style={{
+              backgroundImage: 'radial-gradient(circle at 25% 25%, rgba(255,255,255,0.3) 0%, transparent 50%)',
+            }} />
+            
             <div className="absolute top-1/2 left-1/4 transform -translate-x-1/2 -translate-y-1/2 -rotate-90">
-              <div className="text-white font-bold text-2xl tracking-wider drop-shadow-lg">
+              <div className="text-white font-bold text-2xl tracking-wider drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]" style={{
+                textShadow: '0 0 20px rgba(96, 165, 250, 0.8), 0 0 40px rgba(59, 130, 246, 0.6)'
+              }}>
                 TRUTH
               </div>
             </div>
           </div>
 
-          {/* Dare Section (Right Half) */}
+          {/* Dare Section (Right Half) - Red Gradient */}
           <div 
             className="absolute inset-0"
             style={{
-              background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)',
-              clipPath: 'polygon(50% 50%, 100% 0%, 100% 100%)'
+              background: 'linear-gradient(135deg, #f87171 0%, #ef4444 30%, #dc2626 60%, #b91c1c 100%)',
+              clipPath: 'polygon(50% 50%, 100% 0%, 100% 100%)',
+              boxShadow: 'inset 4px 0 12px rgba(220, 38, 38, 0.6)'
             }}
           >
+            {/* Dare Pattern Overlay */}
+            <div className="absolute inset-0 opacity-20" style={{
+              backgroundImage: 'radial-gradient(circle at 75% 25%, rgba(255,255,255,0.3) 0%, transparent 50%)',
+            }} />
+            
             <div className="absolute top-1/2 right-1/4 transform translate-x-1/2 -translate-y-1/2 rotate-90">
-              <div className="text-white font-bold text-2xl tracking-wider drop-shadow-lg">
+              <div className="text-white font-bold text-2xl tracking-wider drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)]" style={{
+                textShadow: '0 0 20px rgba(248, 113, 113, 0.8), 0 0 40px rgba(239, 68, 68, 0.6)'
+              }}>
                 DARE
               </div>
             </div>
@@ -104,17 +121,18 @@ export default function SpinWheel({ onSelect, isSpinning }: SpinWheelProps) {
             <Sparkles className="w-8 h-8 text-white animate-pulse" />
           </div>
 
-          {/* Dividing Lines */}
-          <div className="absolute top-0 left-1/2 w-0.5 h-full bg-white/30 transform -translate-x-1/2" />
-          <div className="absolute top-1/2 left-0 w-full h-0.5 bg-white/30 transform -translate-y-1/2" />
+          {/* Dividing Line */}
+          <div className="absolute top-0 left-1/2 w-1 h-full bg-white/50 transform -translate-x-1/2 shadow-lg" />
 
           {/* Animated Particles */}
           {isSpinning && (
             <>
-              <div className="absolute top-1/4 left-1/4 w-2 h-2 bg-yellow-400 rounded-full animate-ping" />
-              <div className="absolute top-3/4 right-1/4 w-2 h-2 bg-pink-400 rounded-full animate-ping" style={{ animationDelay: '0.2s' }} />
+              <div className="absolute top-1/4 left-1/4 w-3 h-3 bg-blue-300 rounded-full animate-ping" />
+              <div className="absolute top-3/4 right-1/4 w-3 h-3 bg-red-300 rounded-full animate-ping" style={{ animationDelay: '0.2s' }} />
               <div className="absolute top-1/2 left-1/4 w-2 h-2 bg-blue-400 rounded-full animate-ping" style={{ animationDelay: '0.4s' }} />
-              <div className="absolute top-1/4 right-1/3 w-2 h-2 bg-purple-400 rounded-full animate-ping" style={{ animationDelay: '0.6s' }} />
+              <div className="absolute top-1/4 right-1/3 w-2 h-2 bg-red-400 rounded-full animate-ping" style={{ animationDelay: '0.6s' }} />
+              <div className="absolute bottom-1/4 left-1/3 w-3 h-3 bg-blue-200 rounded-full animate-ping" style={{ animationDelay: '0.8s' }} />
+              <div className="absolute bottom-1/3 right-1/4 w-3 h-3 bg-red-200 rounded-full animate-ping" style={{ animationDelay: '1s' }} />
             </>
           )}
         </div>
@@ -127,11 +145,11 @@ export default function SpinWheel({ onSelect, isSpinning }: SpinWheelProps) {
           </div>
         </div>
 
-        {/* Decorative Corner Elements */}
-        <div className="absolute -top-4 -left-4 w-8 h-8 border-t-4 border-l-4 border-purple-400 rounded-tl-lg" />
-        <div className="absolute -top-4 -right-4 w-8 h-8 border-t-4 border-r-4 border-pink-400 rounded-tr-lg" />
-        <div className="absolute -bottom-4 -left-4 w-8 h-8 border-b-4 border-l-4 border-blue-400 rounded-bl-lg" />
-        <div className="absolute -bottom-4 -right-4 w-8 h-8 border-b-4 border-r-4 border-red-400 rounded-br-lg" />
+        {/* Decorative Corner Elements with matching colors */}
+        <div className="absolute -top-4 -left-4 w-8 h-8 border-t-4 border-l-4 border-blue-400 rounded-tl-lg" />
+        <div className="absolute -top-4 -right-4 w-8 h-8 border-t-4 border-r-4 border-red-400 rounded-tr-lg" />
+        <div className="absolute -bottom-4 -left-4 w-8 h-8 border-b-4 border-l-4 border-blue-500 rounded-bl-lg" />
+        <div className="absolute -bottom-4 -right-4 w-8 h-8 border-b-4 border-r-4 border-red-500 rounded-br-lg" />
       </div>
 
       {/* Spin Button */}
