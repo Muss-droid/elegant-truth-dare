@@ -1,3 +1,5 @@
+import { AIQuestionGenerator } from './aiQuestionGenerator';
+
 export type DifficultyLevel = 'beginner' | 'mild' | 'hot-sauce' | 'kinky';
 export type PlayerMode = 'two-player' | 'group';
 export type QuestionType = 'truth' | 'dare';
@@ -8,6 +10,7 @@ export interface Question {
   text: string;
   difficulty: DifficultyLevel;
   mode: PlayerMode;
+  isAIGenerated?: boolean;
 }
 
 // Expanded question pools with more naughty, sexy, and non-repetitive content
@@ -416,12 +419,55 @@ const questionPools: Record<DifficultyLevel, Record<PlayerMode, Record<QuestionT
 
 export class GameLogic {
   private usedQuestions: Map<string, Set<string>> = new Map();
+  private aiGenerator: AIQuestionGenerator;
+  private aiQuestionPools: Map<string, string[]> = new Map();
+  private isGeneratingAI: Map<string, boolean> = new Map();
+
+  constructor() {
+    this.aiGenerator = new AIQuestionGenerator();
+  }
 
   private getQuestionKey(difficulty: DifficultyLevel, mode: PlayerMode, type: QuestionType): string {
     return `${difficulty}-${mode}-${type}`;
   }
 
-  generateQuestion(difficulty: DifficultyLevel, mode: PlayerMode, type: QuestionType): Question {
+  private async ensureAIQuestionsAvailable(difficulty: DifficultyLevel, mode: PlayerMode, type: QuestionType): Promise<void> {
+    const key = this.getQuestionKey(difficulty, mode, type);
+    
+    // Check if we're already generating
+    if (this.isGeneratingAI.get(key)) {
+      return;
+    }
+
+    // Check if we need more AI questions
+    const aiPool = this.aiQuestionPools.get(key) || [];
+    const usedSet = this.usedQuestions.get(key) || new Set();
+    const availableAI = aiPool.filter(q => !usedSet.has(q));
+
+    // Generate more if we're running low (less than 5 available)
+    if (availableAI.length < 5) {
+      this.isGeneratingAI.set(key, true);
+      
+      try {
+        const newQuestions = await this.aiGenerator.generateQuestions({
+          difficulty,
+          mode,
+          type,
+          count: 20 // Generate 20 at a time
+        });
+
+        // Add new questions to the pool
+        const currentPool = this.aiQuestionPools.get(key) || [];
+        this.aiQuestionPools.set(key, [...currentPool, ...newQuestions]);
+      } catch (error) {
+        console.error('Failed to generate AI questions:', error);
+      } finally {
+        this.isGeneratingAI.set(key, false);
+      }
+    }
+  }
+
+  async generateQuestion(difficulty: DifficultyLevel, mode: PlayerMode, type: QuestionType): Promise<Question> {
     const key = this.getQuestionKey(difficulty, mode, type);
     
     if (!this.usedQuestions.has(key)) {
@@ -429,13 +475,22 @@ export class GameLogic {
     }
 
     const usedSet = this.usedQuestions.get(key)!;
-    const pool = questionPools[difficulty][mode][type];
-    const availableQuestions = pool.filter(q => !usedSet.has(q));
+    const staticPool = questionPools[difficulty][mode][type];
+    const aiPool = this.aiQuestionPools.get(key) || [];
     
-    // If all questions used, reset only this specific pool
+    // Combine static and AI pools
+    const combinedPool = [...staticPool, ...aiPool];
+    const availableQuestions = combinedPool.filter(q => !usedSet.has(q));
+    
+    // If running low on questions, trigger AI generation for next time
+    if (availableQuestions.length < 10) {
+      this.ensureAIQuestionsAvailable(difficulty, mode, type).catch(console.error);
+    }
+
+    // If all questions used, reset the pool
     if (availableQuestions.length === 0) {
       usedSet.clear();
-      availableQuestions.push(...pool);
+      availableQuestions.push(...combinedPool);
     }
 
     // Randomly select from available questions
@@ -443,12 +498,15 @@ export class GameLogic {
     const selectedQuestion = availableQuestions[randomIndex];
     usedSet.add(selectedQuestion);
 
+    const isAIGenerated = !staticPool.includes(selectedQuestion);
+
     return {
       id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       type,
       text: selectedQuestion,
       difficulty,
-      mode
+      mode,
+      isAIGenerated
     };
   }
 
@@ -457,7 +515,10 @@ export class GameLogic {
   }
 
   getPoolSize(difficulty: DifficultyLevel, mode: PlayerMode, type: QuestionType): number {
-    return questionPools[difficulty][mode][type].length;
+    const key = this.getQuestionKey(difficulty, mode, type);
+    const staticSize = questionPools[difficulty][mode][type].length;
+    const aiSize = (this.aiQuestionPools.get(key) || []).length;
+    return staticSize + aiSize;
   }
 
   getTotalQuestions(): number {
@@ -469,6 +530,12 @@ export class GameLogic {
         });
       });
     });
+    
+    // Add AI generated questions
+    this.aiQuestionPools.forEach(pool => {
+      total += pool.length;
+    });
+    
     return total;
   }
 }

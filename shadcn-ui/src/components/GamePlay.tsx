@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Users, Settings, Save } from 'lucide-react';
+import { ArrowLeft, Users, Save, Sparkles } from 'lucide-react';
 import { DifficultyLevel, PlayerMode, GameLogic, QuestionType, Question } from '@/lib/gameLogic';
 import { StorageManager } from '@/lib/storage';
 import SpinWheel from './SpinWheel';
@@ -24,6 +24,7 @@ export default function GamePlay({ difficulty, mode, onBack }: GamePlayProps) {
   const [questionsGenerated, setQuestionsGenerated] = useState<Question[]>([]);
   const [showPlayerSetup, setShowPlayerSetup] = useState(true);
   const [newPlayerName, setNewPlayerName] = useState('');
+  const [isGeneratingQuestion, setIsGeneratingQuestion] = useState(false);
 
   useEffect(() => {
     // Load saved questions if available
@@ -62,16 +63,26 @@ export default function GamePlay({ difficulty, mode, onBack }: GamePlayProps) {
     }
   };
 
-  const handleSpinResult = (type: QuestionType) => {
+  const handleSpinResult = async (type: QuestionType) => {
     setIsSpinning(true);
+    setIsGeneratingQuestion(true);
     
-    setTimeout(() => {
-      const question = gameLogic.generateQuestion(difficulty, mode, type);
-      setCurrentQuestion(question);
-      setQuestionsGenerated(prev => [...prev, question]);
-      setGamePhase('question');
+    try {
+      // Generate question (may use AI if needed)
+      const question = await gameLogic.generateQuestion(difficulty, mode, type);
+      
+      setTimeout(() => {
+        setCurrentQuestion(question);
+        setQuestionsGenerated(prev => [...prev, question]);
+        setGamePhase('question');
+        setIsSpinning(false);
+        setIsGeneratingQuestion(false);
+      }, 2000);
+    } catch (error) {
+      console.error('Error generating question:', error);
       setIsSpinning(false);
-    }, 2000);
+      setIsGeneratingQuestion(false);
+    }
   };
 
   const handleNextRound = () => {
@@ -91,6 +102,10 @@ export default function GamePlay({ difficulty, mode, onBack }: GamePlayProps) {
 
   const getDifficultyDisplay = (diff: DifficultyLevel) => {
     return diff.replace('-', ' ').replace(/\b\w/g, l => l.toUpperCase());
+  };
+
+  const getAIGeneratedCount = () => {
+    return questionsGenerated.filter(q => q.isAIGenerated).length;
   };
 
   if (showPlayerSetup) {
@@ -184,8 +199,24 @@ export default function GamePlay({ difficulty, mode, onBack }: GamePlayProps) {
                 {questionsGenerated.length} Saved
               </Badge>
             )}
+            {getAIGeneratedCount() > 0 && (
+              <Badge className="bg-gradient-to-r from-cyan-500 to-blue-500 text-white px-3 py-1">
+                <Sparkles className="w-4 h-4 mr-1" />
+                {getAIGeneratedCount()} AI
+              </Badge>
+            )}
           </div>
         </div>
+
+        {/* Generating Indicator */}
+        {isGeneratingQuestion && (
+          <div className="mb-6 text-center">
+            <div className="inline-flex items-center gap-2 px-4 py-2 bg-cyan-500/20 border border-cyan-500/30 rounded-full">
+              <Sparkles className="w-4 h-4 text-cyan-400 animate-pulse" />
+              <span className="text-cyan-300 text-sm font-medium">Generating unique question...</span>
+            </div>
+          </div>
+        )}
 
         {/* Game Content */}
         <div className="text-center">
@@ -212,7 +243,7 @@ export default function GamePlay({ difficulty, mode, onBack }: GamePlayProps) {
         <div className="mt-12 text-center">
           <Card className="bg-gray-900/50 border-gray-700">
             <CardContent className="p-6">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-4 text-center">
                 <div>
                   <p className="text-2xl font-bold text-purple-400">{questionsGenerated.length}</p>
                   <p className="text-gray-400">Questions</p>
@@ -228,6 +259,10 @@ export default function GamePlay({ difficulty, mode, onBack }: GamePlayProps) {
                     {questionsGenerated.filter(q => q.type === 'dare').length}
                   </p>
                   <p className="text-gray-400">Dares</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-cyan-400">{getAIGeneratedCount()}</p>
+                  <p className="text-gray-400">AI Generated</p>
                 </div>
                 <div>
                   <p className="text-2xl font-bold text-green-400">{players.length}</p>

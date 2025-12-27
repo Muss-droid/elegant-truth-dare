@@ -1,68 +1,91 @@
-# Shadcn-UI Template Usage Instructions
+# Truth or Dare Game
 
-## technology stack
+An adult-themed Truth or Dare game with spinning wheel mechanics and AI-powered question generation.
 
-This project is built with:
+## Features
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- 🎯 **Spinning Wheel**: Simple two-color wheel (Blue for Truth, Red for Dare)
+- 🎮 **Multiple Difficulty Levels**: Beginner, Mild, Hot Sauce, and Kinky
+- 👥 **Two Game Modes**: Two-player intimate mode and Group party mode
+- 🤖 **AI-Powered Questions**: Never run out of questions with AI generation
+- 💾 **Offline Support**: Works offline with pre-loaded questions
+- 🔄 **Anti-Repetition**: Smart question tracking prevents repeats
 
-All shadcn/ui components have been downloaded under `@/components/ui`.
+## Difficulty Levels
 
-## File Structure
+- **Beginner**: Romantic, flirty, and sweet
+- **Mild**: Sexual and intimate with explicit language
+- **Hot Sauce**: Extremely explicit and graphic content
+- **Kinky**: Hardcore BDSM and extreme fetishes
 
-- `index.html` - HTML entry point
-- `vite.config.ts` - Vite configuration file
-- `tailwind.config.js` - Tailwind CSS configuration file
-- `package.json` - NPM dependencies and scripts
-- `src/app.tsx` - Root component of the project
-- `src/main.tsx` - Project entry point
-- `src/index.css` - Existing CSS configuration
-- `src/pages/Index.tsx` - Home page logic
+⚠️ **Content Warning**: This game contains extremely explicit adult content. Players must be 18+ years old.
 
-## Components
+## Setup
 
-- All shadcn/ui components are pre-downloaded and available at `@/components/ui`
+### Prerequisites
 
-## Styling
+- Node.js 18+ and pnpm
+- OpenAI API key (optional, for AI question generation)
 
-- Add global styles to `src/index.css` or create new CSS files as needed
-- Use Tailwind classes for styling components
+### Installation
 
-## Development
-
-- Import components from `@/components/ui` in your React components
-- Customize the UI by modifying the Tailwind configuration
-
-## Note
-
-- The `@/` path alias points to the `src/` directory
-- In your typescript code, don't re-export types that you're already importing
-
-# Commands
-
-**Install Dependencies**
-
-```shell
-pnpm i
+1. Install dependencies:
+```bash
+pnpm install
 ```
 
-**Add Dependencies**
+2. (Optional) Set up AI question generation:
+   - Copy `.env.example` to `.env`
+   - Add your OpenAI API key to `.env`:
+   ```
+   VITE_OPENAI_API_KEY=sk-your-api-key-here
+   ```
 
-```shell
-pnpm add some_new_dependency
-
-**Start Preview**
-
-```shell
+3. Start the development server:
+```bash
 pnpm run dev
 ```
 
-**To build**
-
-```shell
+4. Build for production:
+```bash
 pnpm run build
 ```
+
+## AI Question Generation
+
+The game includes AI-powered question generation that:
+- Automatically generates new questions when running low
+- Matches the tone and explicitness of each difficulty level
+- Ensures questions never repeat
+- Works seamlessly with pre-loaded questions
+- Falls back gracefully if API is unavailable
+
+### How It Works
+
+1. The game starts with 300+ pre-loaded questions
+2. As you play, when available questions drop below 10, the AI generates 20 new questions in the background
+3. AI-generated questions are mixed with pre-loaded ones for variety
+4. The system tracks all used questions to prevent repetition
+
+### API Key Setup
+
+Get your OpenAI API key from [OpenAI Platform](https://platform.openai.com/api-keys) and add it to your `.env` file. The game works without an API key but will only use pre-loaded questions.
+
+## Technology Stack
+
+- **Frontend**: React + TypeScript
+- **Styling**: Tailwind CSS + shadcn/ui
+- **Build Tool**: Vite
+- **AI**: OpenAI GPT-4o-mini
+
+## Game Mechanics
+
+1. Select difficulty level and player mode
+2. Spin the wheel to get Truth or Dare
+3. Answer the question or complete the dare
+4. Timer tracks your response time
+5. Questions never repeat until all are used
+
+## License
+
+This is an adult entertainment application. Use responsibly and ensure all players are consenting adults (18+).
