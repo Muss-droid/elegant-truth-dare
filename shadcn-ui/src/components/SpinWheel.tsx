@@ -33,8 +33,14 @@ export default function SpinWheel({ onSelect, isSpinning }: SpinWheelProps) {
     // When pointer points to left side (270°), it should be Truth
     // When pointer points to right side (90°), it should be Dare
     const baseRotation = 1440 + Math.random() * 720; // 4-6 full rotations
-    const finalPosition = isTruth ? 270 : 90; // Truth at 270° (left), Dare at 90° (right)
-    const totalRotation = baseRotation + finalPosition;
+    const targetPosition = isTruth ? 270 : 90; // Truth at 270° (left), Dare at 90° (right)
+    
+    // Normalize current rotation to 0-360 range
+    const currentNormalized = rotation % 360;
+    
+    // Calculate the shortest path to target position
+    // We want to add full rotations + reach the exact target
+    const totalRotation = baseRotation + (targetPosition - currentNormalized);
     
     setRotation(prev => prev + totalRotation);
 
