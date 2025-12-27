@@ -29,8 +29,11 @@ export default function SpinWheel({ onSelect, isSpinning }: SpinWheelProps) {
     const isTruth = randomResult < 0.5; // Exactly 50/50 chance
     
     // Calculate rotation: multiple full spins + final position
+    // Pointer is at top (0°), Truth is on LEFT half, Dare is on RIGHT half
+    // When pointer points to left side (270°), it should be Truth
+    // When pointer points to right side (90°), it should be Dare
     const baseRotation = 1440 + Math.random() * 720; // 4-6 full rotations
-    const finalPosition = isTruth ? 90 : 270; // Truth at 90°, Dare at 270°
+    const finalPosition = isTruth ? 270 : 90; // Truth at 270° (left), Dare at 90° (right)
     const totalRotation = baseRotation + finalPosition;
     
     setRotation(prev => prev + totalRotation);
